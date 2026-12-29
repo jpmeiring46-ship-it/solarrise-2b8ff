@@ -1,3 +1,15 @@
+# Racks
+
+A 3D record of your server racks, at `/racks`: sites, racks, equipment, ports, cables, photos and jobs. The rest of this repository is the Netlify starter it was added to, described further down.
+
+- **Where data lives:** in the browser that entered it, until sharing is turned on.
+- **Sharing between devices:** set `RACKS_PASSWORD` (12 or more characters, long and random) in Netlify under Site configuration, Environment variables, and redeploy. Then enter it in the app under the save button, top right. Everyone with it can view and edit everything. Data is stored in Netlify Blobs. Without the variable, the server refuses all requests.
+- **Getting data in:** by hand, or from CSV. Import equipment before cables. Export from an empty site to get blank templates.
+- **Code:** `lib/racks` (data rules, storage, server checks), `components/racks` (screens and 3D scene), `app/api/racks` (shared storage).
+- **Tests:** `npm test`
+
+---
+
 # Next.js on Netlify Platform Starter
 
 [Live Demo](https://nextjs-platform-starter.netlify.app/)

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Bible nights</title>
+<meta name="claude:search" content="A family Bible study app with 365 short bedtime readings, one for each night of the year, each with a New King James Version verse, a simple retelling, one lesson, an everyday example, questions and a prayer. Pick a night, search or choose a lesson, read aloud, then mark it read to light a star over a small house and follow your progress. Also known as a family devotional or bedtime Bible stories.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap">
+<style>
+:root{--bg:#0d3438;--deep:#082529;--lift:#17474b;--ink:#f4f1e4;--soft:#b9d0cc;--moon:#f7ecc3;--coral:#ff9c7d;--size:19px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,blockquote{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:760px;margin:auto;padding-inline:20px}
+button,.link{font:inherit;color:inherit;min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:var(--lift);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.link:hover{background:#21585c}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+
+header{position:relative;background:var(--deep);overflow:hidden}
+header svg{display:block;width:100%;height:clamp(300px,46vw,440px)}
+header .wrap{position:absolute;inset:0;padding-top:26px;pointer-events:none}
+#account{pointer-events:auto;position:absolute;right:20px;bottom:18px;background:var(--moon);color:#14292b}
+#account:hover{background:#fff}
+h1{font-size:clamp(32px,6vw,48px)}
+#count{color:var(--soft);margin-top:6px}
+.star{cursor:pointer;fill:#4d7c7e}
+.star.lit{fill:var(--moon)}
+.star.now{stroke:var(--coral);stroke-width:2.5;paint-order:stroke}
+
+main{padding-block:34px 56px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:26px}
+.bar div{display:flex;gap:8px}
+#lesson{color:var(--coral);font-weight:700}
+#title{font-size:clamp(30px,5.5vw,44px);margin:4px 0 14px}
+#read{font-size:var(--size)}
+#read section{margin-top:30px}
+#read h3{font-size:1.25em;margin-bottom:8px;color:var(--moon)}
+#read section p+p{margin-top:.75em}
+blockquote{font-size:1.4em;line-height:1.35;margin-top:22px}
+cite{display:block;font:.72em/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--soft);margin-top:10px}
+.example{background:var(--moon);color:#14292b;border-radius:18px;padding:22px}
+#read .example h3{color:#14292b}
+dl{margin:0;display:grid;gap:12px}
+dt{font-weight:700;color:var(--soft)}
+dd{margin:0}
+.done{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+#mark{background:var(--coral);color:#2a120a;font-weight:700;padding-inline:26px}
+#mark:hover{background:#ffb29a}
+
+.year{padding-bottom:56px}
+.year h2,dialog h2{font-size:32px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 44px;margin:16px 0 22px}
+.nums b{display:block;font:44px/1.1 "Young Serif",Georgia,serif;color:var(--moon)}
+#parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:2px 32px}
+#parts button{display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:none;border-radius:8px;padding:10px 0;text-align:left}
+#parts button:hover{color:var(--moon)}
+#parts i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--lift);overflow:hidden}
+#parts i i{display:block;background:var(--moon)}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.find>*{flex:1 1 220px}
+input,select{font:inherit;width:100%;color:var(--ink);background:var(--lift);border:1px solid #4d7c7e;border-radius:12px;min-height:46px;padding:8px 14px}
+input::placeholder{color:var(--soft)}
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:22px;padding:28px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#041416d9}
+dialog form{display:grid;gap:14px;margin-top:16px}
+dialog label{display:grid;gap:4px}
+dialog .main{background:var(--coral);color:#2a120a;font-weight:700}
+dialog .text{background:none;text-decoration:underline;padding:4px}
+dialog p{color:var(--soft)}
+#msg:empty{display:none}
+#msg{color:var(--moon)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+
+.all{background:var(--deep);padding-block:44px}
+.all h2{font-size:32px;margin-bottom:6px}
+.all p{color:var(--soft)}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#chips [aria-pressed=true]{background:var(--moon);color:#14292b}
+#list{list-style:none;margin:0;padding:0}
+#list a{display:grid;grid-template-columns:46px 1fr;gap:10px;padding:13px 0;color:inherit;text-decoration:none;border-top:1px solid #1d4a4e}
+#list a:hover strong{color:var(--coral)}
+#list b{font:22px/1.2 "Young Serif",Georgia,serif;color:#7fa5a4}
+#list .lit b{color:var(--moon)}
+#list strong{display:block}
+#list span{color:var(--soft);font-size:15px}
+footer{background:var(--deep);color:var(--soft);font-size:14px;padding-bottom:40px}
+footer p+p{margin-top:10px}
+footer button{margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <svg id="sky" viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#082529"/><stop offset="1" stop-color="#1d6266"/></linearGradient>
+      <mask id="m"><rect width="900" height="440" fill="#fff"/><circle cx="706" cy="112" r="36" fill="#000"/></mask>
+    </defs>
+    <rect width="900" height="440" fill="url(#g)"/>
+    <circle cx="690" cy="121" r="40" fill="#f7ecc3" mask="url(#m)"/>
+    <g id="stars"></g>
+    <path d="M0 330Q180 262 380 318T900 290V440H0Z" fill="#185054"/>
+    <path d="M0 376Q230 318 470 362T900 340V440H0Z" fill="#11403f"/>
+    <path d="M395 350l58-42 58 42z" fill="#071c1f"/><path d="M481 318v-22h13v32z" fill="#071c1f"/>
+    <path d="M404 348h98v52h-98z" fill="#0a272a"/>
+    <path d="M418 362h24v20h-24z" fill="#ff9c7d"/><path d="M429 362h2v20h-2zM418 371h24v2h-24z" fill="#0a272a"/>
+    <path d="M464 364h20v36h-20z" fill="#f7ecc3"/>
+    <path d="M464 400h20l34 40h-78z" fill="#f7ecc3" opacity=".16"/>
+    <path d="M330 402V350M330 376l-12-10" stroke="#071c1f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M330 288c26 0 38 20 32 40 6 20-10 34-32 34s-38-14-32-34c-6-20 6-40 32-40z" fill="#0b2f2e"/>
+    <path d="M0 410Q250 384 480 400T900 392V440H0Z" fill="#0d3438"/>
+  </svg>
+  <div class="wrap"><h1>Family Bible nights</h1><p id="count" aria-live="polite"></p><button id="account" hidden></button></div>
+</header>
+
+<main class="wrap" id="top" tabindex="-1" style="outline:0">
+  <div class="bar">
+    <div><button id="prev">Back</button><button id="next">Next</button></div>
+    <div><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
+  </div>
+  <p id="lesson"></p>
+  <h2 id="title"></h2>
+  <div id="read"></div>
+  <div class="done"><button id="mark"></button><button id="tonight">Go to the next unread night</button></div>
+</main>
+
+<section class="wrap year">
+  <h2>Your year</h2>
+  <div class="nums" id="nums"></div>
+  <div id="parts"></div>
+</section>
+
+<div class="all"><div class="wrap">
+  <h2>Find a story</h2>
+  <p>What does your family need tonight?</p>
+  <div class="find">
+    <label><span class="sr">Search</span><input id="search" type="search" placeholder="Search, for example fear or David"></label>
+    <label><span class="sr">Part of the year</span><select id="part"></select></label>
+  </div>
+  <div id="chips"></div>
+  <ol id="list"></ol>
+</div></div>
+
+<dialog id="box" aria-labelledby="boxtitle">
+  <h2 id="boxtitle"></h2>
+  <p id="boxtext" style="margin-top:8px"></p>
+  <form id="form">
+    <label id="fe">Email<input id="email" type="email" autocomplete="email" required maxlength="254"></label>
+    <label id="fp"><span id="plabel">Password</span><input id="password" type="password" required maxlength="72"></label>
+    <p id="msg" role="alert"></p>
+    <button id="send" class="main"></button>
+  </form>
+  <div id="links" style="display:grid;gap:4px;margin-top:10px"></div>
+</dialog>
+
+<footer><div class="wrap">
+  <p>The stories are simple retellings to read aloud, not Bible text. Only the quoted verse is Scripture, so open your own NKJV Bible for the full passage.</p>
+  <p>Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.</p>
+  <p id="where">Your progress is saved in this browser on this device only.</p>
+  <button id="reset">Start the year again</button>
+</div></footer>
+
+<script>
+/* Each file in nights/ is one part of the year. A blank line separates the nights. Every night has seven lines:
+   title | lesson | theme letter | passage to read | verse reference
+   the NKJV verse, the story ( // starts a new paragraph), what it teaches, the example,
+   questions for little ones | older children | Mom and Dad, and the prayer */
+const nights = [], parts = [];
+function part(name, text) {
+  const from = nights.length + 1;
+  for (const block of text.trim().split(/\n\s*\n/)) {
+    const [head, v, s, m, e, q, p] = block.split('\n'), [t, l, g, r, c] = head.split(' | ');
+    nights.push({t, l, g, r, c, v, s: s.split(' // '), m, e, q: q.split(' | '), p, part: parts.length});
+  }
+  parts.push({name, from, to: nights.length});
+}
+</script>
+<script src="nights/01.js"></script>
+<script src="nights/02.js"></script>
+<script src="nights/03.js"></script>
+<script src="nights/04.js"></script>
+<script src="nights/05.js"></script>
+<script src="nights/06.js"></script>
+<script src="nights/07.js"></script>
+<script src="nights/08.js"></script>
+<script src="nights/09.js"></script>
+<script src="nights/10.js"></script>
+<script src="nights/11.js"></script>
+<script src="nights/12.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pretty = t => esc(t).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(“])'/g, '$1‘').replace(/'/g, '’');
+const themes = {T:'Trusting God', D:'Doing right', F:'Family', C:'Courage', K:'Kindness', G:'Forgiveness'};
+const KEY = 'family-bible-nights', LAST = nights.length;
+
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayBefore = s => { const [y, m, d] = s.split('-'); return day(new Date(y, m - 1, d - 1)) };
+
+/* read: {night: date}. pending: changes the server doesn't have yet, {night: date, or '' for unread}. */
+let state = {read:{}, pending:{}, email:'', size:19};
+const clean = (o, blank) => Object.fromEntries(Object.entries(o || {}).filter(([n, d]) => +n >= 1 && +n <= LAST && (/^\d{4}-\d\d-\d\d$/.test(d) || (blank && d === ''))));
+try {
+  const s = JSON.parse(localStorage.getItem(KEY)) || {};
+  if (Array.isArray(s.read)) s.read = Object.fromEntries(s.read.map(n => [n, day()]));
+  state.read = clean(s.read); state.pending = clean(s.pending, true);
+  if (typeof s.email === 'string') state.email = s.email;
+  if (s.size >= 16 && s.size <= 29) state.size = s.size;
+} catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} };
+
+const isRead = n => !!state.read[n];
+const total = () => Object.keys(state.read).length;
+const firstUnread = () => { for (let n = 1; n <= LAST; n++) if (!isRead(n)) return n; return 1 };
+const fromHash = () => { const n = +(location.hash.match(/^#night-(\d+)$/) || [])[1]; return n >= 1 && n <= LAST ? n : 0 };
+let now = fromHash() || firstUnread(), theme = '', where = 'now', find = '', resetArmed = false, online = false;
+
+const starPath = (x, y, r) => `M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`;
+function drawSky() {
+  const p = parts[nights[now - 1].part], many = p.to - p.from + 1, cols = Math.ceil(many / 3);
+  $('stars').innerHTML = Array.from({length: many}, (_, i) => {
+    const x = Math.round(190 + (i % cols) * 423 / (cols - 1)) + (i * 37 % 23), y = 172 + Math.floor(i / cols) * 42 + (i * 17 % 29);
+    const n = p.from + i;
+    return `<g class="star${isRead(n) ? ' lit' : ''}${n === now ? ' now' : ''}" data-n="${n}"><circle cx="${x}" cy="${y}" r="20" fill="transparent" stroke="none"/><path d="${starPath(x, y, isRead(n) ? 15 : 10)}"/></g>`;
+  }).join('');
+  const c = total();
+  $('count').textContent = c === 0 ? 'Read one story a night and light up the sky.' : c === LAST ? `All ${LAST} stars are lit. Well done, family!` : `${c} of ${LAST} stars lit`;
+}
+function drawNight() {
+  const d = nights[now - 1];
+  $('lesson').innerHTML = `Night ${now}: ${pretty(d.l)}`;
+  $('title').innerHTML = pretty(d.t);
+  $('read').innerHTML = `
+    <a class="link" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(d.r)}&version=NKJV" target="_blank" rel="noopener">Read ${d.r} in the NKJV</a>
+    <blockquote>“${pretty(d.v.replace(/"/g, "'"))}”<cite>${d.c}, NKJV</cite></blockquote>
+    <section><h3>The story</h3>${d.s.map(p => `<p>${pretty(p)}</p>`).join('')}</section>
+    <section><h3>What it teaches us</h3><p>${pretty(d.m)}</p></section>
+    <section class="example"><h3>For example</h3><p>${pretty(d.e)}</p></section>
+    <section><h3>Talk about it</h3><dl>${['Little ones','Older children','Mom and Dad'].map((w, i) => `<div><dt>${w}</dt><dd>${pretty(d.q[i])}</dd></div>`).join('')}</dl></section>
+    <section><h3>Pray together</h3><p>${pretty(d.p)}</p></section>`;
+  $('mark').textContent = isRead(now) ? 'Read. Tap to undo' : 'We read this tonight';
+  $('mark').setAttribute('aria-pressed', isRead(now));
+  $('prev').disabled = now === 1;
+  $('next').disabled = now === LAST;
+  $('tonight').hidden = total() === LAST || firstUnread() === now;
+}
+function streak() {
+  const days = new Set(Object.values(state.read));
+  let d = day(), n = 0;
+  if (!days.has(d)) d = dayBefore(d);
+  while (days.has(d)) { n++; d = dayBefore(d) }
+  return n;
+}
+function drawYear() {
+  const c = total(), s = streak();
+  $('nums').innerHTML = [[c, c === 1 ? 'story read' : 'stories read'], [s, s === 1 ? 'night in a row' : 'nights in a row'], [LAST - c, 'still to come']].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
+  $('parts').innerHTML = parts.map((p, i) => {
+    let r = 0; for (let n = p.from; n <= p.to; n++) r += isRead(n);
+    const all = p.to - p.from + 1;
+    return `<button data-p="${i}"><span>${p.name}</span><span>${r} of ${all}</span><i><i style="width:${r / all * 100}%"></i></i></button>`;
+  }).join('');
+}
+function drawList() {
+  const here = nights[now - 1].part, words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  $('chips').innerHTML = ['', ...Object.keys(themes)].map(g => `<button data-g="${g}" aria-pressed="${g === theme}">${themes[g] || 'All lessons'}</button>`).join('');
+  $('part').value = where;
+  const show = nights.map((d, i) => ({d, n: i + 1})).filter(({d}) =>
+    (!theme || d.g === theme) &&
+    (where === 'all' || d.part === (where === 'now' ? here : +where) || (where === 'now' && (theme || words.length))) &&
+    words.every(w => (d.hay ||= [d.t, d.l, d.r, d.c, d.v, ...d.s, d.m, d.e].join(' ').toLowerCase()).includes(w)));
+  $('list').innerHTML = show.map(({d, n}) =>
+    `<li><a href="#night-${n}" class="${isRead(n) ? 'lit' : ''}"><b>${n}</b><div><strong>${pretty(d.l)}</strong><span>${pretty(d.t)}${isRead(n) ? ', read on ' + new Date(state.read[n] + 'T12:00').toLocaleDateString(undefined, {day:'numeric', month:'short'}) : ''}</span></div></a></li>`).join('') || '<li><p>Nothing found. Try another word or choose the whole year.</p></li>';
+}
+function drawAccount() {
+  $('account').hidden = !online;
+  $('account').textContent = state.email ? 'Your account' : 'Sign in';
+  $('where').textContent = !online && !state.email ? 'Your progress is saved in this browser on this device only.'
+    : !state.email ? 'Your progress is saved on this device only. Sign in to see it on all your devices.'
+    : Object.keys(state.pending).length ? 'Some progress is saved on this device and will be sent to your account when you are online.'
+    : 'Your progress is saved in your account. We keep only your email address, a scrambled password and the nights you read.';
+}
+function draw() { document.documentElement.style.setProperty('--size', state.size + 'px'); drawSky(); drawNight(); drawYear(); drawList(); drawAccount() }
+function go(n) {
+  now = n; where = 'now';
+  if (fromHash() !== n) history.replaceState(null, '', '#night-' + n);
+  draw();
+  $('top').scrollIntoView();
+  $('top').focus({preventScroll:true});
+}
+
+/* Accounts */
+async function api(action, body) {
+  const r = await fetch('api.php?action=' + action, body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-Bible-App':'1'}, body: JSON.stringify(body)} : {});
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Please try again.'), {status: r.status, known: true});
+  return data;
+}
+function takeAccount(a) {
+  state.email = a.email;
+  state.read = clean(a.read);
+  for (const [n, d] of Object.entries(state.pending)) if (d) state.read[n] ||= d; else delete state.read[n];
+  keep();
+}
+function forget() { state.read = {}; state.pending = {}; state.email = ''; keep() }
+function change(n, d) {
+  if (d) state.read[n] = d; else delete state.read[n];
+  if (state.email) state.pending[n] = d;
+}
+let syncing = false;
+async function sync() {
+  if (syncing || !state.email || !Object.keys(state.pending).length) return;
+  syncing = true;
+  const sent = {...state.pending}, who = state.email;
+  try {
+    const {account} = await api('save', {changes: sent});
+    if (state.email === who && account.email === who) {
+      for (const n in sent) if (state.pending[n] === sent[n]) delete state.pending[n];
+      takeAccount(account);
+    }
+  } catch (e) { if (e.status === 401) open('login', 'Please sign in again to save your progress.'); syncing = false; drawAccount(); return }
+  syncing = false; draw(); sync();
+}
+/* Someone signs in: stories read on this device before signing in join the account. */
+function signedIn(a) {
+  if (state.email && state.email !== a.email) { state.read = {}; state.pending = {} }
+  if (!state.email) state.pending = {...state.read};
+  takeAccount(a); now = fromHash() || firstUnread(); draw(); sync();
+}
+
+const views = {
+  login: {title:'Sign in', text:'See your progress on every device.', send:'Sign in', links:[['signup','Create an account'],['forgot','I forgot my password']]},
+  signup: {title:'Create an account', text:'One account can be used by the whole family. Stories you have already read here will be kept.', send:'Create account', links:[['login','I already have an account']]},
+  forgot: {title:'Forgot your password?', text:'We will email you a link to choose a new one.', send:'Email me a link', links:[['login','Back to sign in']]},
+  reset: {title:'Choose a new password', text:'', send:'Save password', links:[]},
+  account: {title:'Your account', text:'', send:'', links:[['logout','Sign out'],['delete','Delete my account']]},
+  delete: {title:'Delete your account?', text:'This removes your email address and all your progress for good.', send:'Delete my account', links:[['account','Keep my account']]}
+};
+let view = '', resetToken = '';
+function open(v, msg = '') {
+  view = v; const c = views[v];
+  $('boxtitle').textContent = c.title;
+  $('boxtext').textContent = v === 'account' ? 'Signed in as ' + state.email : c.text;
+  $('form').hidden = v === 'account';
+  const email = ['login','signup','forgot'].includes(v), password = v !== 'forgot' && v !== 'account';
+  $('fe').hidden = !email; $('email').disabled = !email;
+  $('fp').hidden = !password; $('password').disabled = !password; $('password').value = '';
+  const fresh = v === 'signup' || v === 'reset';
+  $('plabel').textContent = fresh ? 'Password (at least 8 characters)' : 'Password';
+  $('password').autocomplete = fresh ? 'new-password' : 'current-password';
+  $('password').minLength = fresh ? 8 : 0;
+  $('send').textContent = c.send; $('send').hidden = false; $('msg').textContent = msg;
+  $('links').innerHTML = [...c.links, ['close','Close']].map(([k, t]) => `<button type="button" class="text" data-v="${k}">${t}</button>`).join('');
+  if (!$('box').open) $('box').showModal();
+}
+$('links').onclick = async e => {
+  const v = e.target.dataset.v;
+  if (!v) return;
+  if (v === 'close') return $('box').close();
+  if (v !== 'logout') return open(v);
+  try { await sync(); await api('logout', {}); forget(); $('box').close(); go(1) } catch { open('account'); $('boxtext').textContent = 'Could not sign out. Check your connection and try again.' }
+};
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const v = view; $('send').disabled = true; $('msg').textContent = '';
+  try {
+    const {account} = await api(v, {email: $('email').value, password: $('password').value, token: resetToken});
+    if (v === 'forgot') { $('msg').textContent = 'If that email has an account, a link is on its way. Look in your spam folder too.'; $('send').hidden = true }
+    else if (v === 'delete') { forget(); $('box').close(); go(1) }
+    else { $('box').close(); signedIn(account) }
+  } catch (err) { $('msg').textContent = err.known ? err.message : 'Could not connect. Check your internet and try again.' }
+  $('send').disabled = false;
+};
+$('account').onclick = () => open(state.email ? 'account' : 'login');
+
+/* Reading */
+$('prev').onclick = () => go(now - 1);
+$('next').onclick = () => go(now + 1);
+$('tonight').onclick = () => go(firstUnread());
+$('small').onclick = () => { state.size = Math.max(16, state.size - 2); keep(); draw() };
+$('big').onclick = () => { state.size = Math.min(29, state.size + 2); keep(); draw() };
+$('mark').onclick = () => { change(now, isRead(now) ? '' : day()); keep(); draw(); sync() };
+$('stars').onclick = e => { const s = e.target.closest('.star'); if (s) go(+s.dataset.n) };
+$('part').innerHTML = '<option value="now">This part of the year</option><option value="all">The whole year</option>' + parts.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+$('part').onchange = e => { where = e.target.value; drawList() };
+$('search').oninput = e => { find = e.target.value; drawList() };
+$('parts').onclick = e => { const b = e.target.closest('button'); if (b) { where = b.dataset.p; theme = find = $('search').value = ''; drawList(); $('part').focus({preventScroll:true}); $('chips').scrollIntoView({block:'center'}) } };
+$('chips').onclick = e => { const g = e.target.dataset.g; if (g !== undefined) { theme = g; drawList(); $('chips').querySelector('[aria-pressed=true]').focus() } };
+$('list').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(+a.hash.slice(7)) } };
+$('reset').onclick = () => {
+  if (!resetArmed) { resetArmed = true; $('reset').textContent = 'Tap again to clear all your stars'; return }
+  resetArmed = false; $('reset').textContent = 'Start the year again';
+  for (const n in {...state.read}) change(n, '');
+  keep(); go(1); sync();
+};
+function openReset() {
+  const m = location.hash.match(/^#reset-([0-9a-f]{64})$/);
+  if (m) { resetToken = m[1]; history.replaceState(null, '', location.pathname); open('reset') }
+}
+addEventListener('hashchange', () => { openReset(); const n = fromHash(); if (n && n !== now) go(n) });
+addEventListener('online', sync);
+draw();
+api('me').then(({account}) => {
+  online = true;
+  if (account) signedIn(account);
+  else if (state.email) open('login', 'Please sign in again to save your progress.');
+  draw(); openReset();
+}).catch(() => {});
+}
+</script>
+</body>
+</html>
